@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecScan report - {{ target.host }}</title>
+<style>
+  :root {
+    --bg: #0f1420; --card: #171d2b; --fg: #e6e9ef; --muted: #96a0b5;
+    --border: #273040; --info: #38bdf8; --low: #fbbf24; --medium: #fb923c; --high: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem 1rem; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  .meta { color: var(--muted); margin-bottom: 1.5rem; font-size: .9rem; }
+  .cards { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: .75rem 1rem; min-width: 110px; }
+  .card .n { font-size: 1.6rem; font-weight: 700; }
+  .card .l { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .5rem .5rem; border-bottom: 1px solid var(--border);
+    vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  code { background: #0b0f17; padding: .1rem .35rem; border-radius: 4px; font-size: .85em; }
+  .badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    font-size: .75rem; font-weight: 700; color: #0b0f17; }
+  .sev-INFO { background: var(--info); } .sev-LOW { background: var(--low); }
+  .sev-MEDIUM { background: var(--medium); } .sev-HIGH { background: var(--high); }
+  .empty { color: var(--muted); }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SecScan report &mdash; {{ target.host }}</h1>
+  <p class="meta">
+    Scanned {{ summary.scanned_ports }} port(s){% if duration_seconds is not none %},
+    {{ "%.2f"|format(duration_seconds) }}s{% endif %}
+    {% if started_at %}&middot; {{ started_at }}{% endif %}
+  </p>
+
+  <div class="cards">
+    <div class="card"><div class="n">{{ summary.open_ports }}</div><div class="l">Open ports</div></div>
+    <div class="card"><div class="n">{{ summary.findings }}</div><div class="l">Findings</div></div>
+    {% for level, count in summary.severity_counts.items() %}
+    <div class="card"><div class="n">{{ count }}</div><div class="l">{{ level }}</div></div>
+    {% endfor %}
+  </div>
+
+  <section>
+    <h2>Open ports</h2>
+    {% if ports %}
+    <table>
+      <thead><tr><th>Port</th><th>Service</th><th>Banner</th></tr></thead>
+      <tbody>
+        {% for p in ports %}
+        <tr>
+          <td><code>{{ p.port }}</code></td>
+          <td>{{ p.service or "-" }}</td>
+          <td>{% if p.banner %}<code>{{ p.banner }}</code>{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="empty">No open ports found.</p>{% endif %}
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    {% if findings %}
+    <table>
+      <thead><tr><th>Severity</th><th>Category</th><th>Finding</th></tr></thead>
+      <tbody>
+        {% for f in findings %}
+        <tr>
+          <td><span class="badge sev-{{ f.severity }}">{{ f.severity }}</span></td>
+          <td>{{ f.category }}</td>
+          <td><strong>{{ f.title }}</strong><br>{{ f.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="empty">No findings.</p>{% endif %}
+  </section>
+
+  <footer>Only scan hosts you own or are explicitly authorized to test.</footer>
+</div>
+</body>
+</html>
