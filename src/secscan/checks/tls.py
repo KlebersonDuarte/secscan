@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import ssl
 from datetime import UTC, datetime
 from typing import Any
@@ -145,10 +146,8 @@ async def run_tls_checks(host: str, port: int, timeout: float = 5.0) -> list[Fin
         protocol = ssl_object.version()
     finally:
         writer.close()
-        try:
+        with contextlib.suppress(OSError):
             await writer.wait_closed()
-        except OSError:
-            pass
 
     if not cert:
         return [

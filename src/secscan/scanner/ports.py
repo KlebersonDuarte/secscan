@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 
 from secscan.models import PortResult
 from secscan.scanner.services import identify_service
@@ -82,10 +83,8 @@ async def probe_port(host: str, port: int, timeout: float) -> PortResult:
 
     banner = await _grab_banner(reader, timeout=min(timeout, 1.5))
     writer.close()
-    try:
+    with contextlib.suppress(OSError):
         await writer.wait_closed()
-    except OSError:
-        pass
 
     service = identify_service(port, banner)
     return PortResult(port=port, is_open=True, service=service, banner=banner)
