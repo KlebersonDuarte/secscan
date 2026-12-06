@@ -36,7 +36,8 @@ def test_present_headers_not_flagged():
         "permissions-policy": "geolocation=()",
     }
     header_findings = [
-        f for f in analyze_response("http://x.test/", _response(headers))
+        f
+        for f in analyze_response("http://x.test/", _response(headers))
         if f.category == "http-headers"
     ]
     assert header_findings == []
