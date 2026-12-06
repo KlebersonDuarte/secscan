@@ -117,9 +117,7 @@ def check_https_redirect(response: httpx.Response) -> Finding | None:
     if response.url.scheme != "http":
         return None
     location = response.headers.get("location", "")
-    redirects_to_https = (
-        response.is_redirect and location.lower().startswith("https://")
-    )
+    redirects_to_https = response.is_redirect and location.lower().startswith("https://")
     if redirects_to_https:
         return None
     return Finding(

@@ -18,9 +18,7 @@ def render_console(report: ScanReport, console: Console | None = None) -> None:
     console = console or Console()
     console.print(f"[bold]SecScan report[/bold] for [bold]{report.target.host}[/bold]")
     if report.duration_seconds is not None:
-        console.print(
-            f"Scanned {len(report.ports)} port(s) in {report.duration_seconds:.2f}s"
-        )
+        console.print(f"Scanned {len(report.ports)} port(s) in {report.duration_seconds:.2f}s")
 
     _print_ports(report, console)
     _print_findings(report, console)

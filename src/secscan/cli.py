@@ -31,8 +31,12 @@ def _version_callback(value: bool) -> None:
 def main(
     _version: Annotated[
         bool,
-        typer.Option("--version", callback=_version_callback, is_eager=True,
-                     help="Show the version and exit."),
+        typer.Option(
+            "--version",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show the version and exit.",
+        ),
     ] = False,
 ) -> None:
     """SecScan command-line interface."""
@@ -74,9 +78,7 @@ def scan(
     )
 
     with console.status(f"Scanning {target} ({len(port_list)} ports)..."):
-        report = asyncio.run(
-            run_scan(scan_target, http=not no_http, tls=not no_tls)
-        )
+        report = asyncio.run(run_scan(scan_target, http=not no_http, tls=not no_tls))
 
     render_console(report, console)
 

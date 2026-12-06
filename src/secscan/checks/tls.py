@@ -104,9 +104,7 @@ def analyze_certificate(
 
 
 def _hostname_matches(host: str, cert: dict[str, Any], subject: dict[str, str]) -> bool:
-    names = {
-        value for key, value in cert.get("subjectAltName", ()) if key.lower() == "dns"
-    }
+    names = {value for key, value in cert.get("subjectAltName", ()) if key.lower() == "dns"}
     common_name = subject.get("commonName")
     if common_name:
         names.add(common_name)
