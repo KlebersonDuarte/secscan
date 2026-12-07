@@ -94,6 +94,8 @@ ruff check .
 ruff format --check .
 ```
 
+The same checks run in GitHub Actions on Python 3.12 and 3.13 for every push and pull request.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
